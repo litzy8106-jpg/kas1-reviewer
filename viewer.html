@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<!--
+    THIS IS A TEMPLATE THAT SHOULD BE USED EVERY TIME AND MODIFIED.
+    WHAT TO KEEP:
+    ✓ Overall structure (header, sidebar, main content)
+    ✓ Anthropic branding (colors, fonts, layout)
+    ✓ Seed navigation section (always include this)
+    ✓ Self-contained artifact (everything inline)
+
+    WHAT TO CREATIVELY EDIT:
+    ✗ The p5.js algorithm (implement YOUR vision)
+    ✗ The parameters (define what YOUR art needs)
+    ✗ The UI controls (match YOUR parameters)
+
+    Let your philosophy guide the implementation.
+    The world is your oyster - be creative!
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inherited Currents</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Anthropic Brand Colors */
+        :root {
+            --anthropic-dark: #141413;
+            --anthropic-light: #faf9f5;
+            --anthropic-mid-gray: #b0aea5;
+            --anthropic-light-gray: #e8e6dc;
+            --anthropic-orange: #d97757;
+            --anthropic-blue: #6a9bcc;
+            --anthropic-green: #788c5d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--anthropic-light) 0%, #f5f3ee 100%);
+            min-height: 100vh;
+            color: var(--anthropic-dark);
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(20, 20, 19, 0.1);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar h1 {
+            font-family: 'Lora', serif;
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .sidebar .subtitle {
+            color: var(--anthropic-mid-gray);
+            font-size: 14px;
+            margin-bottom: 32px;
+            line-height: 1.4;
+        }
+
+        /* Control Sections */
+        .control-section {
+            margin-bottom: 32px;
+        }
+
+        .control-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--anthropic-dark);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-section h3::before {
+            content: '•';
+            color: var(--anthropic-orange);
+            font-weight: bold;
+        }
+
+        /* Seed Controls */
+        .seed-input {
+            width: 100%;
+            background: var(--anthropic-light);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--anthropic-light-gray);
+            text-align: center;
+        }
+
+        .seed-input:focus {
+            outline: none;
+            border-color: var(--anthropic-orange);
+            box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.1);
+            background: white;
+        }
+
+        .seed-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .regen-button {
+            margin-bottom: 0;
+        }
+
+        /* Parameter Controls */
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+            height: 4px;
+            background: var(--anthropic-light-gray);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--anthropic-orange);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #c86641;
+        }
+
+        .slider-container input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: var(--anthropic-orange);
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .value-display {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* Color Pickers */
+        .color-group {
+            margin-bottom: 16px;
+        }
+
+        .color-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+            margin-bottom: 4px;
+        }
+
+        .color-picker-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-picker-container input[type="color"] {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+            padding: 0;
+        }
+
+        .color-value {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+        }
+
+        /* Buttons */
+        .button {
+            background: var(--anthropic-orange);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .button:hover {
+            background: #c86641;
+            transform: translateY(-1px);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button.secondary {
+            background: var(--anthropic-blue);
+        }
+
+        .button.secondary:hover {
+            background: #5a8bb8;
+        }
+
+        .button.tertiary {
+            background: var(--anthropic-green);
+        }
+
+        .button.tertiary:hover {
+            background: #6b7b52;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .button-row .button {
+            flex: 1;
+        }
+
+        /* Canvas Area */
+        .canvas-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        #canvas-container {
+            width: 100%;
+            max-width: 1000px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(20, 20, 19, 0.1);
+            background: white;
+        }
+
+        #canvas-container canvas {
+            display: block;
+            width: 100% !important;
+            height: auto !important;
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--anthropic-mid-gray);
+        }
+
+        /* Responsive - Stack on mobile */
+        @media (max-width: 600px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .canvas-area {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Control Sidebar -->
+        <div class="sidebar">
+            <!-- Headers (CUSTOMIZE THIS FOR YOUR ART) -->
+            <h1>Inherited Currents</h1>
+            <div class="subtitle">Threads cross successive regimes. One narrow channel passes through all of them untouched.</div>
+
+            <!-- Seed Section (ALWAYS KEEP THIS) -->
+            <div class="control-section">
+                <h3>Seed</h3>
+                <input type="number" id="seed-input" class="seed-input" value="1898" onchange="updateSeed()">
+                <div class="seed-controls">
+                    <button class="button secondary" onclick="previousSeed()">← Prev</button>
+                    <button class="button secondary" onclick="nextSeed()">Next →</button>
+                </div>
+                <button class="button tertiary regen-button" onclick="randomSeedAndUpdate()">↻ Random</button>
+            </div>
+
+            <!-- Parameters Section (CUSTOMIZE THIS FOR YOUR ART) -->
+            <div class="control-section">
+                <h3>Parameters</h3>
+                <div class="control-group">
+                    <label for="regimes">Regimes (changes of master)</label>
+                    <div class="slider-container">
+                        <input type="range" id="regimes" min="2" max="6" step="1" value="4" oninput="updateParam('regimes', this.value)">
+                        <span class="value-display" id="regimes-value">4</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label for="threads">Threads</label>
+                    <div class="slider-container">
+                        <input type="range" id="threads" min="400" max="3000" step="100" value="1400" oninput="updateParam('threads', this.value)">
+                        <span class="value-display" id="threads-value">1400</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label for="steps">Steps</label>
+                    <div class="slider-container">
+                        <input type="range" id="steps" min="300" max="1600" step="50" value="900" oninput="updateParam('steps', this.value)">
+                        <span class="value-display" id="steps-value">900</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label for="capture">Channel capture radius</label>
+                    <div class="slider-container">
+                        <input type="range" id="capture" min="0" max="24" step="1" value="9" oninput="updateParam('capture', this.value)">
+                        <span class="value-display" id="capture-value">9</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label for="chanPos">Channel height</label>
+                    <div class="slider-container">
+                        <input type="range" id="chanPos" min="0.1" max="0.9" step="0.01" value="0.36" oninput="updateParam('chanPos', this.value)">
+                        <span class="value-display" id="chanPos-value">0.36</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label for="resist">Share of resistant threads</label>
+                    <div class="slider-container">
+                        <input type="range" id="resist" min="0" max="0.2" step="0.01" value="0.06" oninput="updateParam('resist', this.value)">
+                        <span class="value-display" id="resist-value">0.06</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label for="coupling">Braid coupling</label>
+                    <div class="slider-container">
+                        <input type="range" id="coupling" min="0" max="1" step="0.05" value="0.55" oninput="updateParam('coupling', this.value)">
+                        <span class="value-display" id="coupling-value">0.55</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label for="blend">Regime blend width</label>
+                    <div class="slider-container">
+                        <input type="range" id="blend" min="0.01" max="0.15" step="0.01" value="0.07" oninput="updateParam('blend', this.value)">
+                        <span class="value-display" id="blend-value">0.07</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Palette</h3>
+                <div class="control-group">
+                    <label for="theme">Ground</label>
+                    <select id="theme" onchange="updateParam('theme', this.value)" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--anthropic-light-gray);font-family:inherit">
+                        <option value="light">Paper (light)</option>
+                        <option value="dark">Ink (dark)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Actions Section (ALWAYS KEEP THIS) -->
+            <div class="control-section">
+                <h3>Actions</h3>
+                <div class="button-row">
+                    <button class="button" onclick="regenerate()">Regenerate</button>
+                    <button class="button" onclick="resetParameters()">Reset</button>
+                </div>
+                <div class="button-row" style="margin-top:8px">
+                    <button class="button secondary" onclick="downloadPNG()">Download PNG</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Canvas Area -->
+        <div class="canvas-area">
+            <div id="canvas-container">
+                <div class="loading">Initializing generative art...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════════════════
+        // GENERATIVE ART PARAMETERS
+        // ═══════════════════════════════════════════════════════════════════════
+        let params = { seed: 1898, regimes: 4, threads: 1400, steps: 900, capture: 9, chanPos: 0.36, resist: 0.06, coupling: 0.55, blend: 0.07, theme: 'light' };
+        let defaultParams = {...params};
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // ALGORITHM (shared with the reviewer site)
+        // ═══════════════════════════════════════════════════════════════════════
+        /* Inherited Currents — generative algorithm (p5.js instance mode).
+           Threads cross a field split into successive "regimes". Each regime has its own noise style.
+           One narrow channel at a fixed height ignores every regime: threads that enter it are captured
+           and run straight through all of them. A few "resistant" threads keep part of their own heading
+           and braid together when they pass close. Same seed -> same image. */
+        function inheritedCurrents(p, opts) {
+          const o = Object.assign({
+            seed: 1898, width: 1200, height: 675, regimes: 4, threads: 1400, steps: 900,
+            capture: 9, chanPos: 0.36, resist: 0.06, coupling: 0.55, blend: 0.07,
+            animate: true, stepsPerFrame: 60, theme: 'dark', parent: null, onDone: null
+          }, opts || {});
+          const THEMES = {
+            dark:  { bg: '#15120e', regime: ['#c0683c', '#b48242', '#8f8a5e', '#6c8a78', '#6d7d93'], cap: '#efe2b8', braid: '#ff9b5c', a: 18, capA: 26 },
+            light: { bg: '#f3efe6', regime: ['#a4532c', '#94692e', '#6f6c42', '#4d6b5b', '#4d5d74'], cap: '#2a2018', braid: '#d0461c', a: 20, capA: 30 }
+          };
+          let T, regimes = [], parts = [], grid, done = false, stepCount = 0;
+        
+          function smooth(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+        
+          function buildRegimes() {
+            regimes = [];
+            const n = o.regimes;
+            let edges = [0];
+            for (let k = 1; k < n; k++) edges.push((k / n + p.random(-0.035, 0.035)) * o.width);
+            edges.push(o.width);
+            for (let k = 0; k < n; k++) {
+              regimes.push({
+                x0: edges[k], x1: edges[k + 1],
+                scale: p.random(0.0016, 0.0062),
+                amp: p.random(0.45, 1.35),
+                bias: p.random(-0.42, 0.42),
+                octave: p.random(0.25, 0.6),
+                z: k * 31.7
+              });
+            }
+          }
+        
+          function regimeAngle(r, x, y) {
+            const a = p.noise(x * r.scale, y * r.scale, r.z);
+            const b = p.noise(x * r.scale * 3.1, y * r.scale * 3.1, r.z + 9.3);
+            return (a - 0.5) * Math.PI * 2 * r.amp + (b - 0.5) * Math.PI * r.octave + r.bias;
+          }
+        
+          function fieldAngle(x, y) {
+            // smooth blend across regime boundaries so each change reads as style, not seam
+            const bw = o.blend * o.width;
+            let sum = 0, wsum = 0;
+            for (const r of regimes) {
+              const w = smooth((x - (r.x0 - bw)) / (2 * bw)) * (1 - smooth((x - (r.x1 - bw)) / (2 * bw)));
+              if (w > 0.0005) { sum += regimeAngle(r, x, y) * w; wsum += w; }
+            }
+            return wsum ? sum / wsum : 0;
+          }
+        
+          function regimeIndex(x) {
+            for (let k = 0; k < regimes.length; k++) if (x < regimes[k].x1) return k;
+            return regimes.length - 1;
+          }
+        
+          function spawn(pt, first) {
+            pt.x = first ? p.random(-o.width * 0.15, o.width * 0.05) : p.random(-40, 0);
+            pt.y = p.random(o.height * 0.02, o.height * 0.98);
+            pt.px = pt.x; pt.py = pt.y;
+            pt.cap = Math.abs(pt.y - o.chanPos * o.height) < o.capture * 2.2;
+            pt.res = p.random() < o.resist ? p.random(0.35, 0.7) : 0;
+            pt.own = p.random(-0.5, 0.5);
+            pt.heat = 0;
+    pt.off = p.randomGaussian(0, o.capture * 0.35);
+            pt.speed = p.random(1.1, 1.9);
+          }
+        
+          function setup() {
+            p.pixelDensity(Math.min(2, window.devicePixelRatio || 1));
+            const c = p.createCanvas(o.width, o.height);
+            if (o.parent) c.parent(o.parent);
+            p.randomSeed(o.seed); p.noiseSeed(o.seed);
+            T = THEMES[o.theme] || THEMES.dark;
+            p.background(T.bg);
+            buildRegimes();
+            parts = [];
+            for (let i = 0; i < o.threads; i++) { const pt = {}; spawn(pt, true); parts.push(pt); }
+            stepCount = 0; done = false;
+            if (!o.animate) { while (!done) advance(o.stepsPerFrame * 4); }
+          }
+        
+          function advance(n) {
+            const y0 = o.chanPos * o.height;
+            const cell = 18;
+            for (let s = 0; s < n && !done; s++) {
+              // spatial hash of resistant threads for braiding
+              grid = new Map();
+              for (let i = 0; i < parts.length; i++) {
+                const q = parts[i];
+                if (q.res && !q.cap) {
+                  const key = ((q.x / cell) | 0) + ',' + ((q.y / cell) | 0);
+                  let b = grid.get(key); if (!b) grid.set(key, b = []); b.push(i);
+                }
+              }
+              for (let i = 0; i < parts.length; i++) {
+                const q = parts[i];
+                q.px = q.x; q.py = q.y;
+                if (!q.cap && Math.abs(q.y - y0) < o.capture * 0.5 && p.random() < 0.004) q.cap = true;
+                let ang, sp = q.speed;
+                if (q.cap) {
+                  // the channel: no regime touches it
+                  ang = (y0 + q.off - q.y) * 0.06 + Math.sin(q.x * 0.004 + q.off) * 0.015; sp *= 1.55;
+                } else {
+                  ang = fieldAngle(q.x, q.y);
+                  if (q.res) {
+                    ang = ang * (1 - q.res) + q.own * q.res;
+                    let cx = 0, cy = 0, cnt = 0, hs = 0;
+                    const gx = (q.x / cell) | 0, gy = (q.y / cell) | 0;
+                    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+                      const b = grid.get((gx + dx) + ',' + (gy + dy)); if (!b) continue;
+                      for (const j of b) if (j !== i) { const r = parts[j]; cx += r.y; hs += r.own; cnt++; }
+                    }
+                    if (cnt) {
+                      q.own += ((hs / cnt) - q.own) * 0.08 * o.coupling;
+                      ang += ((cx / cnt - q.y) * 0.004) * o.coupling;
+                      q.heat = Math.min(1, q.heat + 0.06 * cnt);
+                    } else q.heat *= 0.94;
+                  }
+                  // keep the overall drift moving left to right (time)
+                  ang = Math.max(-1.25, Math.min(1.25, ang));
+                }
+                q.x += Math.cos(ang) * sp; q.y += Math.sin(ang) * sp;
+                if (q.y < -5 || q.y > o.height + 5) { spawn(q, false); continue; }
+                draw(q);
+                if (q.x > o.width + 5) spawn(q, false);
+              }
+              stepCount++;
+              if (stepCount >= o.steps) { done = true; if (o.onDone) o.onDone(); }
+            }
+          }
+        
+          function draw(q) {
+            let col, a, w = 1;
+            if (q.cap) { col = p.color(T.cap); a = T.capA; w = 0.9; }
+            else if (q.res && q.heat > 0.25) { col = p.lerpColor(p.color(T.regime[regimeIndex(q.x)]), p.color(T.braid), q.heat); a = T.a + 40 * q.heat; w = 1.2; }
+            else { col = p.color(T.regime[Math.min(T.regime.length - 1, regimeIndex(q.x))]); a = T.a; }
+            col.setAlpha(a);
+            p.stroke(col); p.strokeWeight(w);
+            p.line(q.px, q.py, q.x, q.y);
+          }
+        
+          p.setup = setup;
+          p.draw = function () {
+            if (done) { p.noLoop(); return; }
+            advance(o.stepsPerFrame);
+          };
+          p.restart = function (newOpts) { Object.assign(o, newOpts || {}); p.clear(); setup(); p.loop(); };
+        }
+        if (typeof module !== 'undefined') module.exports = inheritedCurrents;
+
+        let sketch = null;
+        function initializeSystem() {
+            const holder = document.getElementById('canvas-container');
+            const ld = holder.querySelector('.loading'); if (ld) ld.style.display = 'none';
+            if (sketch) { sketch.remove(); sketch = null; }
+            sketch = new p5(p => inheritedCurrents(p, Object.assign({}, params, { width: 1200, height: 1200, parent: 'canvas-container' })));
+        }
+        function regenerate() { initializeSystem(); }
+        function downloadPNG() { if (sketch) sketch.saveCanvas('inherited-currents-' + params.seed, 'png'); }
+
+        function updateParam(paramName, value) {
+            params[paramName] = paramName === 'theme' ? value : parseFloat(value);
+            const disp = document.getElementById(paramName + '-value'); if (disp) disp.textContent = value;
+            initializeSystem();
+        }
+        function updateColor(colorId, value) {}
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // SEED CONTROL FUNCTIONS - ALWAYS KEEP THESE
+        // ═══════════════════════════════════════════════════════════════════════
+
+        function updateSeedDisplay() {
+            document.getElementById('seed-input').value = params.seed;
+        }
+
+        function updateSeed() {
+            let input = document.getElementById('seed-input');
+            let newSeed = parseInt(input.value);
+            if (newSeed && newSeed > 0) {
+                params.seed = newSeed;
+                initializeSystem();
+            } else {
+                // Reset to current seed if invalid
+                updateSeedDisplay();
+            }
+        }
+
+        function previousSeed() {
+            params.seed = Math.max(1, params.seed - 1);
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        function nextSeed() {
+            params.seed = params.seed + 1;
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        function randomSeedAndUpdate() {
+            params.seed = Math.floor(Math.random() * 999999) + 1;
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        function resetParameters() {
+            params = {...defaultParams};
+            ['regimes','threads','steps','capture','chanPos','resist','coupling','blend'].forEach(k => {
+                document.getElementById(k).value = params[k];
+                document.getElementById(k + '-value').textContent = params[k];
+            });
+            document.getElementById('theme').value = params.theme;
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        // Initialize UI on load
+        window.addEventListener('load', function() {
+            updateSeedDisplay();
+            initializeSystem();
+        });
+    </script>
+</body>
+</html>
